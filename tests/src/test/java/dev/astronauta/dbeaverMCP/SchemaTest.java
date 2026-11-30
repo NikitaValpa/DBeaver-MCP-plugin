@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import dev.astronauta.dbeaverMCP.server.tools.BrowseTool;
+import dev.astronauta.dbeaverMCP.server.tools.DisconnectConnectionTool;
 import dev.astronauta.dbeaverMCP.server.tools.Schema;
 import org.junit.Test;
 
@@ -35,6 +36,18 @@ public class SchemaTest {
         Map<String, Object> properties = (Map<String, Object>) schema.get("properties");
         assertEquals(List.of("connection"), schema.get("required"));
         assertEquals("string", ((Map<String, Object>) properties.get("path")).get("type"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void disconnectToolRequiresOnlyAConnection() {
+        DisconnectConnectionTool tool = new DisconnectConnectionTool();
+        Map<String, Object> schema = tool.inputSchema();
+        Map<String, Object> properties = (Map<String, Object>) schema.get("properties");
+        assertEquals("disconnect_connection", tool.name());
+        assertEquals(List.of("connection"), schema.get("required"));
+        assertEquals(Map.of("type", "string", "description", "Connection id or name"),
+            properties.get("connection"));
     }
 
     @Test

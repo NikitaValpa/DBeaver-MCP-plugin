@@ -8,6 +8,7 @@ import dev.astronauta.dbeaverMCP.McpPlugin;
 import dev.astronauta.dbeaverMCP.McpPreferences;
 import dev.astronauta.dbeaverMCP.server.tools.BrowseTool;
 import dev.astronauta.dbeaverMCP.server.tools.DescribeTableTool;
+import dev.astronauta.dbeaverMCP.server.tools.DisconnectConnectionTool;
 import dev.astronauta.dbeaverMCP.server.tools.ExecuteScriptTool;
 import dev.astronauta.dbeaverMCP.server.tools.ExecuteSqlTool;
 import dev.astronauta.dbeaverMCP.server.tools.GetDdlTool;
@@ -42,12 +43,14 @@ public final class McpServerManager {
         DBeaver MCP server. Exposes the DBeaver connections the user explicitly enabled.
         Start with list_connections to see available connection ids, then browse catalogs/schemas/tables,
         describe_table for columns/keys/indexes, get_ddl for view/procedure/trigger/table sources.
+        Use disconnect_connection to close an exposed connection when it is no longer needed.
         """;
 
     private static final List<McpTool> METADATA_TOOLS = List.of(
         new ListConnectionsTool(),
         new BrowseTool(),
         new DescribeTableTool(),
+        new DisconnectConnectionTool(),
         new GetDdlTool(),
         new ListProceduresTool(),
         new ListTriggersTool());

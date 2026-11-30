@@ -38,6 +38,10 @@ public final class ConnectionCatalog {
         boolean connected, boolean readOnly) {
     }
 
+    public record DisconnectResult(
+        String id, String name, boolean wasConnected, boolean wasConnecting, boolean disconnectStarted) {
+    }
+
     public List<ConnectionEntry> listAllConnections() throws BridgeException {
         List<ConnectionEntry> result = new ArrayList<>();
         for (DBPProject project : allProjects()) {
@@ -156,6 +160,27 @@ public final class ConnectionCatalog {
             throw new BridgeException("Connection '" + container.getName() + "' is not available (still connecting?)");
         }
         return dataSource;
+    }
+
+    public DisconnectResult disconnectConnection(String ref, AccessPolicy policy, DBRProgressMonitor monitor)
+        throws BridgeException {
+        DBPDataSourceContainer connection = resolveConnection(ref, policy);
+        boolean wasConnected = connection.isConnected();
+        boolean wasConnecting = connection.isConnecting();
+        if (!wasConnected && !wasConnecting) {
+            return new DisconnectResult(connection.getId(), connection.getName(), false, false, false);
+        }
+        try {
+            if (!connection.disconnect(monitor)) {
+                throw new BridgeException("Disconnect of connection '" + connection.getName() + "' was canceled.");
+            }
+            return new DisconnectResult(
+                connection.getId(), connection.getName(), wasConnected, wasConnecting, true);
+        } catch (BridgeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new BridgeException("Cannot disconnect from '" + connection.getName() + "': " + message(e), e);
+        }
     }
 
     private interface SafeGet<T> {

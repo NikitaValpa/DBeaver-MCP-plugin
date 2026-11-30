@@ -1,5 +1,6 @@
 package dev.astronauta.dbeaverMCP.db;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -23,6 +24,19 @@ public final class DBeaverBridge {
             .filter(connection -> policy.canExpose(connection.id()))
             .map(connection -> ConnectionCatalog.toMap(connection, policy))
             .toList();
+    }
+
+    public static Map<String, Object> disconnectConnection(String ref) throws BridgeException {
+        AccessPolicy policy = new McpPreferences().accessPolicy();
+        ConnectionCatalog.DisconnectResult result = new ConnectionCatalog()
+            .disconnectConnection(ref, policy, new VoidProgressMonitor());
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("id", result.id());
+        response.put("connection", result.name());
+        response.put("wasConnected", result.wasConnected());
+        response.put("wasConnecting", result.wasConnecting());
+        response.put("disconnectStarted", result.disconnectStarted());
+        return response;
     }
 
     private static MetadataService metadata() {
